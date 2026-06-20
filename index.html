@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Google AI Studio App</title>
+    <script>
+      // Defensive sandbox patch:
+      // Some sandboxed iframe environments define window.fetch as a getter-only property.
+      // When libraries (such as formdata-polyfill) try to assign to it, they throw a TypeError.
+      // We explicitly override window.fetch using an accessor descriptor with a custom setter to prevent crashes.
+      (function() {
+        try {
+          const nativeFetch = window.fetch || globalThis.fetch;
+          let currentFetch = nativeFetch;
+          
+          const desc = {
+            get() {
+              return currentFetch;
+            },
+            set(val) {
+              currentFetch = val;
+            },
+            configurable: true,
+            enumerable: true
+          };
+
+          try {
+            delete window.fetch;
+          } catch (e) {}
+
+          try {
+            Object.defineProperty(window, 'fetch', desc);
+          } catch (e) {
+            try {
+              Object.defineProperty(Window.prototype, 'fetch', desc);
+            } catch (pErr) {
+              console.warn("Could not patch fetch on Window.prototype:", pErr);
+            }
+          }
+
+          if (typeof globalThis !== 'undefined' && globalThis !== window) {
+            try {
+              delete globalThis.fetch;
+            } catch (e) {}
+            try {
+              Object.defineProperty(globalThis, 'fetch', desc);
+            } catch (e) {}
+          }
+        } catch (e) {
+          console.warn("Defensive fetch descriptor patch disabled:", e);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

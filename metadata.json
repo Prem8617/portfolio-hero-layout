@@ -1,0 +1,6 @@
+{
+  "name": "Justone Focus",
+  "description": "An ultra-minimal, high-precision singular focus workspace with cinematic spacing and custom ambient sound waves.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
